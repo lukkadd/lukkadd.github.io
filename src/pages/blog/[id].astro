@@ -1,0 +1,76 @@
+---
+import { getCollection, getEntries, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import { formatDate } from "../../lib/post-summary";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, author, publishDate, image, number, tags, relatedUrls } = post.data;
+const related = (await getEntries(relatedUrls)).filter((entry) => entry.id !== post.id);
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <div class="ccontainer">
+    <FlatPanel>
+      <article>
+        <header class="mb-6 flex flex-col gap-3">
+          <p class="font-nasa text-blue-accent text-sm">Post #{number}</p>
+          <p class="text-sm">
+            By {author} ·
+            <time datetime={publishDate.toISOString()}>{formatDate(publishDate.toISOString())}</time>
+          </p>
+          <img
+            src={image.src}
+            alt={image.alt}
+            width="1200"
+            height="630"
+            fetchpriority="high"
+            decoding="async"
+            class="border-offwhite aspect-[1200/630] w-full border-2 object-cover"
+          />
+        </header>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          related.length > 0 && (
+            <nav aria-label="Related posts" class="mt-8">
+              <h2 class="font-nasa mb-2 text-lg">Related posts</h2>
+              <ul class="flex flex-col gap-1">
+                {related.map((entry) => (
+                  <li>
+                    <a href={`/blog/${entry.id}/`} class="text-blue-accent underline">
+                      {entry.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+
+        {
+          tags.length > 0 && (
+            <ul aria-label="Tags" class="font-nasa mt-6 flex flex-wrap gap-2 text-sm">
+              {tags.map((tag) => (
+                <li>
+                  <a href={`/tags/${tag.id}/`} class="text-blue-accent hover:underline">
+                    /{tag.id}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </article>
+    </FlatPanel>
+  </div>
+</BaseLayout>

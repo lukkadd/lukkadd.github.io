@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Divider from "../../components/Divider.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import H1 from "../../components/H1.astro";
+---
+
+<BaseLayout title="Projects" description="Experiments and projects by Lucca Del Debbio.">
+  <div class="ccontainer">
+    <FlatPanel>
+      <Divider>
+        <H1 slot="before">Projects</H1>
+      </Divider>
+      <ul class="mt-4 flex flex-col gap-3">
+        <li>
+          <a
+            href="/experiments/cellular-automata/"
+            class="text-blue-accent font-nasa uppercase underline"
+          >
+            Cellular automata
+          </a>
+          <p class="text-sm">A one-dimensional cellular automaton rendered row by row.</p>
+        </li>
+      </ul>
+    </FlatPanel>
+  </div>
+</BaseLayout>

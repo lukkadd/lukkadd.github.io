@@ -1,0 +1,87 @@
+---
+import Avatar from "./Avatar.astro";
+import SiteName from "./SiteName.astro";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/archive/", label: "Archive" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/about/", label: "About" },
+];
+
+const { pathname } = Astro.url;
+const isCurrent = (href: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href.replace(/\/$/, ""));
+---
+
+<header class="text-offwhite mx-auto w-full max-w-[100ch] px-6 pt-6">
+  <div class="flex items-center justify-between gap-4 sm:flex-col-reverse">
+    <div>
+      <a href="/" class="name-anchor block" aria-label="Lucca Del Debbio, home">
+        <SiteName class="sm:text-center sm:block text-2xl" />
+      </a>
+      <p class="text-offwhite/80 text-sm sm:text-center">
+        <i>Developer, Maker and self-identified Crazy Scientist</i>
+      </p>
+    </div>
+
+    <div class="sm:grid sm:w-full sm:grid-cols-[1fr_190px_1fr]">
+      <nav class="hidden flex-col justify-center sm:flex" aria-label="Primary">
+        <ul class="border-offwhite flex h-3/4 items-center justify-evenly border-y-2">
+          {
+            links.slice(0, 2).map(({ href, label }) => (
+              <li>
+                <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <Avatar size={80} priority />
+      <nav class="hidden flex-col justify-center sm:flex" aria-label="Secondary">
+        <ul class="border-offwhite flex h-3/4 items-center justify-evenly border-y-2">
+          {
+            links.slice(2).map(({ href, label }) => (
+              <li>
+                <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <nav class="sm:hidden" aria-label="Primary">
+    <ul class="border-offwhite mt-4 flex justify-evenly border-y-2 py-2">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  nav a {
+    padding: 0.25rem 0.5rem;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    text-decoration-line: underline;
+    color: var(--color-blue-accent);
+    text-shadow: 0 0 5px var(--color-blue-accent);
+  }
+  .name-anchor:hover :global(span span) {
+    text-decoration-line: underline;
+  }
+</style>

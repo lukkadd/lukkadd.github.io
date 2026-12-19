@@ -1,0 +1,46 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Card from "../../components/Card.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import { getSortedPosts, toSummary } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const [tags, posts] = await Promise.all([getCollection("tags"), getSortedPosts()]);
+  return tags.map((tag) => ({
+    params: { tag: tag.id },
+    props: {
+      posts: posts
+        .filter((post) => post.data.tags.some((t) => t.id === tag.id))
+        .map(toSummary),
+    },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`Posts tagged with ${tag}.`}>
+  <div class="ccontainer">
+    <FlatPanel>
+      <div class="flex items-center gap-3">
+        <h1 class="text-offwhite font-nasa text-3xl uppercase">#{tag}</h1>
+        <div class="border-offwhite h-1/2 grow border-t-2" aria-hidden="true"></div>
+      </div>
+      <div class="text-offwhite mb-6 flex justify-between">
+        <p>{posts.length} {posts.length === 1 ? "post" : "posts"} tagged with {tag}</p>
+        <p><a href="/tags/" class="underline">See all tags</a></p>
+      </div>
+      <ul class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        {
+          posts.map((post) => (
+            <li class="row-span-2 grid grid-rows-subgrid gap-y-0">
+              <Card post={post} headingLevel={2} />
+            </li>
+          ))
+        }
+      </ul>
+    </FlatPanel>
+  </div>
+</BaseLayout>

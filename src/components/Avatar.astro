@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import avatar from "../assets/images/avatar.jpg";
+
+interface Props {
+  /** Rendered width/height of the portrait in CSS pixels. */
+  size?: number;
+  class?: string;
+  /** Load eagerly with high priority (use for above-the-fold avatars). */
+  priority?: boolean;
+}
+
+const { size = 80, class: className, priority = false } = Astro.props;
+---
+
+<div class:list={["m-auto max-w-max shrink-0", className]}>
+  <div class="wrapper relative">
+    <div class="frame h-[70%] w-[70%]">
+      <div class="left-chevron"></div>
+      <div class="right-chevron"></div>
+    </div>
+    <div class="frame h-[64%] w-[64%]">
+      <div class="right-chevron"></div>
+    </div>
+    <Image
+      src={avatar}
+      width={size}
+      height={size}
+      densities={[1, 2]}
+      alt="Portrait of Lucca Del Debbio"
+      class="avatar"
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : "auto"}
+    />
+  </div>
+</div>
+
+<style>
+  .avatar {
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
+    vertical-align: middle;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    filter: saturate(25%);
+  }
+  .frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+  .left-chevron,
+  .right-chevron {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    rotate: 45deg;
+  }
+  .right-chevron {
+    transform: translate(25%, -25%);
+    border-top: 2px solid var(--color-offwhite);
+    border-right: 2px solid var(--color-offwhite);
+  }
+  .left-chevron {
+    transform: translate(-25%, 25%);
+    border-left: 2px solid var(--color-offwhite);
+    border-bottom: 2px solid var(--color-offwhite);
+  }
+</style>

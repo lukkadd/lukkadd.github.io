@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gray-darkest: #0d0908;
+  --color-gray-dark: #151110;
+  --color-gray-medium: #212121;
+  --color-gray-light: #414141;
+  --color-gray-faded: #464745;
+  --color-offwhite: #d9c8a9;
+  --color-blue-accent: #8bc4c2;
+  --color-blue-desaturated: #37423e;
+  --color-hr-blue: #32afff;
+  --color-hr-pink: #ff3c64;
+}
+
+/* Font families come from the Astro Fonts API (see astro.config.mjs). */
+@theme inline {
+  --font-body: var(--font-quicksand);
+  --font-display: var(--font-astro);
+  --font-nasa: var(--font-nasalization);
+  --font-space: var(--font-space-mono);
+  --font-squada: var(--font-squada);
+}
+
+@utility text-glow-sm-* {
+  text-shadow: 0 0 5px --value(--color-*);
+}
+
+@utility text-glow-md-* {
+  text-shadow: 0 0 15px --value(--color-*);
+}
+
+/* Centered content column, 80ch wide. */
+@utility ccontainer {
+  margin-inline: auto;
+  padding: --spacing(6);
+  max-width: 80ch;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: var(--color-gray-medium);
+    scroll-padding-top: --spacing(4);
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    font-family: var(--font-body);
+    color: var(--color-offwhite);
+    background-image: linear-gradient(
+      to right,
+      var(--color-gray-dark),
+      var(--color-gray-medium) 45% 55%,
+      var(--color-gray-dark)
+    );
+  }
+
+  /* Decorative star-dust overlay. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.4;
+    background-image: url("../assets/images/stardust.png");
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-accent);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", "DejaVu Sans Mono",
+      "Courier New", monospace;
+  }
+}
+
+/* Smooth cross-document page transitions (progressive enhancement). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Typography for rendered markdown. */
+@layer components {
+  .prose {
+    line-height: 1.75;
+    max-width: 65ch;
+
+    & > * + * {
+      margin-top: --spacing(4);
+    }
+    & h1,
+    & h2,
+    & h3 {
+      font-family: var(--font-nasa);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+    & h1 {
+      font-size: var(--text-3xl);
+    }
+    & h2 {
+      font-size: var(--text-2xl);
+      margin-top: --spacing(8);
+    }
+    & a {
+      color: var(--color-blue-accent);
+      text-decoration: underline;
+    }
+    & ol {
+      list-style: decimal;
+      padding-inline-start: --spacing(6);
+    }
+    & ul {
+      list-style: disc;
+      padding-inline-start: --spacing(6);
+    }
+    & li + li {
+      margin-top: --spacing(2);
+    }
+    & strong {
+      color: white;
+    }
+    & code {
+      padding-inline: --spacing(1);
+      background-color: var(--color-gray-dark);
+    }
+  }
+}

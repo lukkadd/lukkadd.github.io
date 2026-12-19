@@ -1,0 +1,21 @@
+---
+interface Props {
+  tags: Array<{ id: string; count: number }>;
+}
+const { tags } = Astro.props;
+---
+
+<ul class="flex flex-wrap gap-2">
+  {
+    tags.map(({ id, count }) => (
+      <li class="text-offwhite hover:text-white">
+        <a href={`/tags/${id}/`} class="font-nasa flex uppercase">
+          <span class="bg-blue-desaturated text-blue-accent text-glow-sm-blue-accent border-offwhite min-w-[2.5ch] border-r-2 p-1 text-center">
+            {count}
+          </span>
+          <span class="bg-gray-faded p-1">{id}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

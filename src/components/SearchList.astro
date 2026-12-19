@@ -1,0 +1,101 @@
+---
+import type { PostSummary } from "../lib/post-summary";
+import Card from "./Card.astro";
+
+interface Props {
+  posts: PostSummary[];
+}
+
+const { posts } = Astro.props;
+
+const searchData = ({ author, description, related, tags, title }: PostSummary) =>
+  JSON.stringify({ author, description, related, tags, title });
+---
+
+<div class="mb-4 flex justify-end">
+  <div class="w-full max-w-xs">
+    <!-- Collapsed pill that expands on hover/focus or while it holds a query. -->
+    <search>
+      <label class="group border-offwhite ml-auto has-[input:not(:placeholder-shown)]:pl-4 flex w-full max-w-9 items-center rounded-full border p-1 opacity-75 transition-[max-width,padding,opacity] duration-700 hover:max-w-full hover:pl-4 hover:opacity-100 focus-within:max-w-full focus-within:pl-4 focus-within:opacity-100 has-[input:not(:placeholder-shown)]:max-w-full has-[input:not(:placeholder-shown)]:opacity-100 motion-reduce:transition-none">
+        <span class="sr-only">Search posts</span>
+        <span class="relative inline-block min-w-0 w-full overflow-hidden">
+          <input
+            id="search-input"
+            type="search"
+            name="search"
+            placeholder="Search..."
+            autocomplete="off"
+            class="peer w-full max-w-full bg-transparent pr-6 outline-none transition-colors duration-1000 placeholder:text-transparent group-focus-within:placeholder:text-offwhite group-hover:placeholder:text-offwhite [&::-webkit-search-cancel-button]:hidden"
+          />
+          <button
+            id="search-clear"
+            type="button"
+            aria-label="Clear search"
+            class="hover:text-blue-accent absolute right-0 opacity-0 transition-opacity duration-300 peer-[:not(:placeholder-shown)]:opacity-100"
+          >
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+            </svg>
+          </button>
+        </span>
+        <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="w-6 shrink-0">
+          <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+        </svg>
+      </label>
+    </search>
+  </div>
+</div>
+
+<p id="search-status" class="sr-only" role="status">
+  {posts.length} {posts.length === 1 ? "post" : "posts"} found
+</p>
+<p id="search-empty" hidden></p>
+
+<ul id="search-results" class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+  {
+    posts.map((post) => (
+      <li data-search={searchData(post)} class="row-span-2 grid grid-rows-subgrid gap-y-0">
+        <Card post={post} headingLevel={2} />
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  import Fuse from "fuse.js";
+
+  const input = document.querySelector<HTMLInputElement>("#search-input")!;
+  const clear = document.querySelector<HTMLButtonElement>("#search-clear")!;
+  const status = document.querySelector<HTMLParagraphElement>("#search-status")!;
+  const empty = document.querySelector<HTMLParagraphElement>("#search-empty")!;
+  const list = document.querySelector<HTMLUListElement>("#search-results")!;
+
+  const items = Array.from(list.querySelectorAll<HTMLLIElement>("li[data-search]"));
+  const fuse = new Fuse(
+    items.map((element) => ({ element, ...JSON.parse(element.dataset.search!) })),
+    { keys: ["author", "description", "related", "tags", "title"] },
+  );
+
+  function filter() {
+    const query = input.value.trim();
+    const matches =
+      query === "" ? items : fuse.search(query).map(({ item }) => item.element as HTMLLIElement);
+    const visible = new Set(matches);
+
+    for (const item of items) item.hidden = !visible.has(item);
+    list.append(...matches); // keep Fuse's ranking order
+
+    status.textContent = `${matches.length} ${matches.length === 1 ? "post" : "posts"} found`;
+    empty.textContent = `No posts match “${query}”.`;
+    empty.hidden = matches.length > 0;
+  }
+
+  input.addEventListener("input", filter);
+  clear.addEventListener("click", () => {
+    input.value = "";
+    input.focus();
+    filter();
+  });
+  // Covers text typed before this script ran.
+  filter();
+</script>

@@ -1,0 +1,111 @@
+---
+import { formatDate, type PostSummary } from "../lib/post-summary"
+
+interface Props {
+	post: PostSummary
+	/** Heading level for the card title, so cards fit the page's outline. */
+	headingLevel?: 2 | 3
+}
+
+const { post, headingLevel = 3 } = Astro.props
+const href = `/blog/${post.id}/`
+const Heading = `h${headingLevel}` as const
+
+const label = "font-nasa text-offwhite text-xs font-normal uppercase"
+const glowLink = "hover:text-white hover:text-glow-sm-white"
+---
+
+<article class="border-blue-accent relative row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-0 border-2">
+	<Heading class="font-nasa text-gray-medium bg-offwhite m-3 flex flex-wrap content-center items-end gap-2 p-2 uppercase">
+		<a href={href} class={glowLink}>
+			{post.title}
+		</a>
+		{post.related.length > 0 && (
+			<span>
+				<span class="sr-only">{"Series parts: "}</span>
+				<span aria-hidden="true">{"- "}</span>
+				{post.related.map((id, index) => (
+					<span>
+						{id === post.id ? (
+							<span aria-current="page">{index + 1}</span>
+						) : (
+							<a
+								href={`/blog/${id}/`}
+								class:list={["underline", glowLink]}
+							>
+								{index + 1}
+							</a>
+						)}
+						{index !== post.related.length - 1 && ", "}
+					</span>
+				))}
+			</span>
+		)}
+	</Heading>
+
+	<!-- The container sits here: on the article it would disable subgrid. -->
+	<div class="@container grid">
+		<div class="relative m-3 flex flex-col gap-3 @[570px]:h-56 @[570px]:flex-row">
+			<img
+				src={post.image.src}
+				alt={post.image.alt}
+				width={400}
+				height={300}
+				loading="lazy"
+				decoding="async"
+				class="border-offwhite w-full relative aspect-4/3 shrink-0 @[570px]:h-full border-2 object-cover @[570px]:w-auto"
+			/>
+			<div class="relative flex grow flex-col gap-2 pb-9">
+				<div class="flex justify-between gap-2">
+					<p>
+						<span class={label}>{"author: "}</span>
+						<span class="inline-block">{post.author}</span>
+					</p>
+					<p>
+						<span class={label}>{"Star date: "}</span>
+						<time datetime={post.publishDate} class="inline-block">
+							{formatDate(post.publishDate)}
+						</time>
+					</p>
+				</div>
+				<div class="grow">
+					<span class={label}>description:</span>
+					<p class="line-clamp-4 overflow-hidden mb-3">
+						{post.description}
+					</p>
+				</div>
+			</div>
+			<a
+				href={href}
+				class:list={[
+					"text-gray-medium bg-blue-accent font-nasa absolute right-3 bottom-4 self-end px-2",
+					glowLink,
+				]}
+			>
+				Read more<span class="sr-only">{`: ${post.title}`}</span>...
+			</a>
+		</div>
+	</div>
+
+	<div class="border-gray-medium bg-blue-accent font-nasa text-gray-medium absolute -top-5 -right-3 border-8 px-1 font-semibold">
+		<span class="sr-only">{"Post number "}</span>#{post.number}
+	</div>
+
+	{post.tags.length > 0 && (
+		<ul
+			aria-label="Tags"
+			class="font-nasa absolute -bottom-3 right-1 flex h-6 max-w-[95%] flex-wrap justify-end overflow-hidden px-1 text-sm whitespace-nowrap"
+		>
+			{post.tags.map((tag) => (
+				<li class="bg-gray-medium px-1">
+					<a
+						href={`/tags/${tag}/`}
+						class="text-offwhite transition-[font-size,line-height,color,text-shadow] duration-200 ease-out motion-reduce:transition-none hover:text-base hover:text-blue-accent hover:text-glow-sm-blue-accent"
+					>
+						/{tag}
+					</a>
+				</li>
+			))}
+		</ul>
+	)}
+</article>

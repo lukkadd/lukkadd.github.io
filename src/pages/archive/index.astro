@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import H1 from "../../components/H1.astro";
+import Divider from "../../components/Divider.astro";
+import SearchList from "../../components/SearchList.astro";
+import { getSortedPosts, toSummary } from "../../lib/posts";
+
+const posts = (await getSortedPosts()).map(toSummary);
+---
+
+<BaseLayout title="Archive" description="Every post, searchable by title, author, tag and description.">
+  <div class="ccontainer">
+    <FlatPanel class="flex flex-col gap-2">
+      <Divider>
+        <H1 slot="before">Archive</H1>
+      </Divider>
+      <SearchList posts={posts} />
+    </FlatPanel>
+  </div>
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Card from "../components/Card.astro";
+import FlatPanel from "../components/FlatPanel.astro";
+import { getSortedPosts, toSummary } from "../lib/posts";
+
+const [latest, ...rest] = (await getSortedPosts()).map(toSummary);
+const recent = rest.slice(0, 3);
+---
+
+<BaseLayout title="Lucca Del Debbio" description="Latest posts from Lucca Del Debbio.">
+  <div class="ccontainer">
+    <FlatPanel>
+      {
+        latest && (
+          <section aria-labelledby="latest-post">
+            <h1 id="latest-post" class="text-offwhite font-nasa mb-4 text-3xl">
+              Latest post
+            </h1>
+            <Card post={latest} headingLevel={2} />
+          </section>
+        )
+      }
+
+      <hr class="border-offwhite mt-8 mb-6 border-t-2 opacity-50" />
+
+      <section aria-labelledby="recent-posts" class="pb-8">
+        <h2 id="recent-posts" class="text-offwhite font-nasa mb-4 text-2xl">Recent posts</h2>
+        <ul class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          {
+            recent.map((post) => (
+              <li class="row-span-2 grid grid-rows-subgrid gap-y-0">
+                <Card post={post} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <a
+        href="/archive/"
+        class="text-gray-medium bg-blue-accent font-nasa block w-full py-2 text-center hover:text-white"
+      >
+        Browse all posts
+      </a>
+    </FlatPanel>
+  </div>
+</BaseLayout>

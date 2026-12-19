@@ -1,0 +1,92 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Divider from "../../components/Divider.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import H1 from "../../components/H1.astro";
+import avatar from "../../assets/images/avatar.jpg";
+
+const dateOfBirth = new Date("1997-09-16T21:00:00Z");
+const fileId = String(dateOfBirth.getTime()).slice(0, 10);
+const birthDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+}).format(dateOfBirth);
+---
+
+<BaseLayout title="About" description="Personnel file of Lucca Del Debbio.">
+  <div class="ccontainer">
+    <FlatPanel>
+      <Divider>
+        <H1 slot="before">Personnel File</H1>
+      </Divider>
+
+      <section class="mt-4">
+        <div class="flex flex-col gap-3 sm:flex-row-reverse sm:justify-between">
+          <figure class="border-blue-accent relative w-full max-w-[300px] self-center border-2 sm:self-start">
+            <Image
+              src={avatar}
+              width={300}
+              densities={[1, 2]}
+              alt="Portrait of Lucca Del Debbio"
+              class="w-full"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption class="bg-blue-accent absolute bottom-0 w-full">
+              <p class="font-space text-gray-medium text-end text-xs font-bold">
+                FILE ID: {fileId}
+              </p>
+            </figcaption>
+          </figure>
+
+          <dl class="flex flex-col gap-3">
+            <div>
+              <dt>name:</dt>
+              <dd>Lucca Del Debbio</dd>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-1 md:grid-cols-2">
+              <div>
+                <dt>date of birth:</dt>
+                <dd><time datetime="1997-09-16">{birthDate}</time></dd>
+              </div>
+              <div>
+                <dt>place of birth:</dt>
+                <dd>São Paulo, Brazil</dd>
+              </div>
+            </div>
+            <div>
+              <dt>rank:</dt>
+              <dd>
+                Web/Game Developer at{" "}
+                <a
+                  href="https://hackerrangers.com"
+                  class="font-squada text-xl whitespace-nowrap uppercase"
+                  rel="noopener"
+                >
+                  <span class="text-hr-blue">HACK3R_</span>
+                  <span class="text-hr-pink">RANGER5</span>
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Qualifications:</dt>
+              <dd>Bachelor's Degree in Computer Science</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </FlatPanel>
+  </div>
+</BaseLayout>
+
+<style>
+  dt {
+    font-family: var(--font-nasa);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+  }
+  dd {
+    font-family: var(--font-space);
+  }
+</style>

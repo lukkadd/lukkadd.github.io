@@ -1,0 +1,29 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Divider from "../../components/Divider.astro";
+import FlatPanel from "../../components/FlatPanel.astro";
+import H1 from "../../components/H1.astro";
+import TagList from "../../components/TagList.astro";
+
+const [tags, posts] = await Promise.all([getCollection("tags"), getCollection("blog")]);
+const counts = tags
+  .map(({ id }) => ({
+    id,
+    count: posts.filter((post) => post.data.tags.some((tag) => tag.id === id)).length,
+  }))
+  .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+---
+
+<BaseLayout title="Tags" description="Browse posts by tag.">
+  <div class="ccontainer">
+    <FlatPanel>
+      <Divider>
+        <H1 slot="before">Tags</H1>
+      </Divider>
+      <div class="mt-4">
+        <TagList tags={counts} />
+      </div>
+    </FlatPanel>
+  </div>
+</BaseLayout>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Cellular automata · Lucca Del Debbio</title>
+        <style>
+            body{
+                background-color: black;
+            }
+            .main div{
+                margin: 0;
+                padding: 0;
+                display: flex;
+            }
+            .row div{
+                display: inline-block;
+            }
+            .row div.active{
+                background-color: white;
+            }
+            .row div.inactive{
+                background-color: darkslategray;
+            }
+            .square {
+                /* width within the parent.
+                can be any percentage. */
+                width: 0.99%;
+                background-color: aquamarine;
+            }
+            
+            .square:before {
+                content: "";
+                float:left;
+                
+                /* essentially the aspect ratio. 100% means the
+                div will remain 100% as tall as it is wide, or
+                square in other words.  */
+                padding-bottom: 100%;
+            }
+            /* this is a clearfix. you can use whatever
+            clearfix you usually use, add
+            overflow:hidden to the parent element,
+            or simply float the parent container. */
+            .square:after {
+                content: "";
+                display: table;
+                clear: both;
+            }
+        </style>
+    </head>
+    
+    <body>
+        
+        <main class="main" aria-label="Cellular automaton">
+            <div class="row"></div>
+        </main>
+        
+        <script src="scripts.js" defer></script>
+    </body>
+
+</html>
